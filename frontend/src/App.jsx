@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import CityScene from './CityScene'
 import ChatPanel from './ChatPanel'
 import { scanPath, fetchGraph, fetchNode } from './api'
@@ -109,6 +109,16 @@ export default function App() {
   const [scanning, setScanning] = useState(false)
   const [scanStatus, setScanStatus] = useState('')
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    fetchGraph().then(graph => {
+      if (graph.nodes.length > 0) {
+        setNodes(graph.nodes)
+        setEdges(graph.edges)
+        setScanStatus(`Loaded: ${graph.nodes.length} nodes`)
+      }
+    }).catch(() => {})
+  }, [])
 
   async function handleScan() {
     if (!scanInput.trim()) return
